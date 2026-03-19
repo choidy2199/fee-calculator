@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>판매수수료 계산기 — 공구연구소 TOOL-LAB</title>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* ────────────────────────────
+   RESET & ROOT
+──────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F2F2F7;
+  --bg2:#FFFFFF;
+  --bg3:#F8F8FB;
+  --surface:rgba(255,255,255,0.85);
+  --surface2:rgba(255,255,255,0.65);
+  --border:rgba(0,0,0,0.07);
+  --border2:rgba(0,0,0,0.12);
+  --text:#1C1C1E;
+  --text2:#6E6E73;
+  --text3:#AEAEB2;
+  --accent:#007AFF;
+  --accent-bg:rgba(0,122,255,0.08);
+  --accent-border:rgba(0,122,255,0.2);
+  --green:#34C759;
+  --green-bg:rgba(52,199,89,0.1);
+  --red:#FF3B30;
+  --red-bg:rgba(255,59,48,0.08);
+  --yellow:#FF9F0A;
+  --cp:#E62341;
+  --cp-bg:rgba(230,35,65,0.07);
+  --cp-border:rgba(230,35,65,0.15);
+  --nv:#00C73C;
+  --nv-bg:rgba(0,199,60,0.07);
+  --nv-border:rgba(0,199,60,0.15);
+  --shadow-sm:0 1px 3px rgba(0,0,0,0.06),0 1px 2px rgba(0,0,0,0.04);
+  --shadow:0 4px 16px rgba(0,0,0,0.08),0 1px 4px rgba(0,0,0,0.04);
+  --shadow-lg:0 12px 40px rgba(0,0,0,0.1),0 4px 12px rgba(0,0,0,0.06);
+  --r:16px;--r-sm:10px;--r-xs:8px;
+  --font:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif
+}
+
+html{font-size:16px;-webkit-font-smoothing:antialiased}
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  background-image:
+    radial-gradient(ellipse 80% 40% at 60% -10%,rgba(0,122,255,0.06),transparent 60%),
+    radial-gradient(ellipse 50% 30% at 10% 90%,rgba(52,199,89,0.04),transparent 50%)
+}
+
+/* ────────────────────────────
+   LAYOUT
+──────────────────────────── */
+.wrap{max-width:980px;margin:0 auto;padding:0 20px 80px}
+
+/* ────────────────────────────
+   HEADER
+──────────────────────────── */
+header{
+  padding:36px 0 28px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px
+}
+.logo{display:flex;align-items:center;gap:13px}
+.logo-mark{
+  width:44px;height:44px;border-radius:12px;
+  background:linear-gradient(145deg,#1C1C1E,#3A3A3C);
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;flex-shrink:0;
+  box-shadow:0 4px 12px rgba(0,0,0,0.2),inset 0 1px 0 rgba(255,255,255,0.1)
+}
+.logo-text .name{
+  font-size:15px;font-weight:700;letter-spacing:-.02em;color:var(--text)
+}
+.logo-text .url{
+  font-size:11px;color:var(--text3);margin-top:1px;letter-spacing:.01em
+}
+.header-title{
+  font-size:clamp(18px,3vw,26px);font-weight:700;
+  letter-spacing:-.04em;color:var(--text)
+}
+
+/* ────────────────────────────
+   TABS  (pill-style)
+──────────────────────────── */
+.tabs-wrap{margin-bottom:24px;display:flex;justify-content:center}
+.tabs{
+  display:inline-flex;gap:2px;
+  background:rgba(118,118,128,0.12);
+  border-radius:10px;padding:3px;
+  overflow-x:auto;-webkit-overflow-scrolling:touch
+}
+.tab-btn{
+  padding:7px 18px;border-radius:8px;border:none;background:transparent;
+  color:var(--text2);font-family:var(--font);font-size:13px;font-weight:500;
+  cursor:pointer;transition:all .2s;white-space:nowrap;letter-spacing:-.01em
+}
+.tab-btn.on{
+  background:var(--bg2);color:var(--text);font-weight:600;
+  box-shadow:0 1px 4px rgba(0,0,0,0.12),0 1px 2px rgba(0,0,0,0.06)
+}
+.tab-btn:hover:not(.on){color:var(--text)}
+.tab-panel{display:none}.tab-panel.on{display:block}
+
+/* ────────────────────────────
+   CARDS (glass)
+──────────────────────────── */
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)
+}
+
+/* ────────────────────────────
+   INPUT SECTION
+──────────────────────────── */
+.input-card{padding:24px;margin-bottom:16px}
+.input-grid{display:grid;gap:16px;margin-bottom:18px}
+.input-grid.two{grid-template-columns:1fr 1fr}
+.input-grid.three{grid-template-columns:1fr 1fr 1fr}
+.input-grid.last{margin-bottom:0}
+
+.field{display:flex;flex-direction:column;gap:7px}
+.field-label{
+  font-size:12px;font-weight:600;color:var(--text2);
+  letter-spacing:-.01em;display:flex;align-items:center;gap:6px
+}
+.badge{
+  display:inline-block;font-size:10px;font-weight:700;
+  padding:2px 7px;border-radius:20px;letter-spacing:.01em
+}
+.badge-cp{background:var(--cp-bg);color:var(--cp)}
+.badge-nv{background:var(--nv-bg);color:var(--nv)}
+
+.input-field{
+  position:relative;display:flex;align-items:center;
+  background:rgba(118,118,128,0.08);
+  border:1px solid transparent;
+  border-radius:var(--r-sm);
+  transition:all .18s
+}
+.input-field:focus-within{
+  background:var(--bg2);
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px var(--accent-bg)
+}
+.input-field input{
+  flex:1;border:none;background:transparent;outline:none;
+  padding:11px 14px;font-family:var(--font);
+  font-size:17px;font-weight:600;color:var(--text);
+  letter-spacing:-.02em;min-width:0
+}
+.input-field input::placeholder{color:var(--text3)}
+.input-field .unit{
+  padding:0 14px 0 4px;font-size:14px;font-weight:500;
+  color:var(--text2);white-space:nowrap;flex-shrink:0
+}
+
+/* ────────────────────────────
+   VAT TOGGLE (segmented)
+──────────────────────────── */
+.seg-ctrl{
+  display:inline-flex;background:rgba(118,118,128,0.1);
+  border-radius:8px;padding:2px;gap:2px
+}
+.seg-btn{
+  padding:6px 14px;border-radius:6px;border:none;background:transparent;
+  color:var(--text2);font-family:var(--font);font-size:12px;font-weight:500;
+  cursor:pointer;transition:all .16s;white-space:nowrap;letter-spacing:-.01em
+}
+.seg-btn.on{
+  background:var(--bg2);color:var(--text);font-weight:600;
+  box-shadow:0 1px 3px rgba(0,0,0,0.1)
+}
+
+/* ────────────────────────────
+   LOGISTICS HINT
+──────────────────────────── */
+.logistics-hint{
+  margin-top:16px;padding:13px 16px;
+  background:var(--cp-bg);border:1px solid var(--cp-border);
+  border-radius:var(--r-sm);
+  display:flex;gap:10px;align-items:flex-start
+}
+.lh-ico{font-size:15px;flex-shrink:0;margin-top:1px}
+.lh-body{font-size:12px;color:var(--text2);line-height:1.65;letter-spacing:-.01em}
+.lh-body strong{color:var(--text);font-weight:600}
+.lh-body .muted{color:var(--text3)}
+
+/* ────────────────────────────
+   SUMMARY BAR
+──────────────────────────── */
+.sum-bar{
+  display:flex;flex-wrap:wrap;gap:0;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);box-shadow:var(--shadow);
+  margin-bottom:20px;overflow:hidden
+}
+.sum-item{
+  flex:1;min-width:110px;
+  padding:16px 20px;
+  border-right:1px solid var(--border)
+}
+.sum-item:last-child{border-right:none}
+.sum-label{
+  font-size:11px;font-weight:500;color:var(--text3);
+  letter-spacing:-.01em;margin-bottom:5px
+}
+.sum-value{
+  font-size:18px;font-weight:700;letter-spacing:-.03em;color:var(--text)
+}
+.sum-value.green{color:var(--green)}
+.sum-value.blue{color:var(--accent)}
+
+/* ────────────────────────────
+   SECTION TITLE
+──────────────────────────── */
+.sec-title{
+  font-size:13px;font-weight:600;color:var(--text2);
+  letter-spacing:-.01em;margin-bottom:14px;
+  display:flex;align-items:center;gap:8px
+}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--border2)}
+
+/* ────────────────────────────
+   PLATFORM CARDS 2×2
+──────────────────────────── */
+.platform-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px
+}
+@media(max-width:580px){.platform-grid{grid-template-columns:1fr}}
+
+.p-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);box-shadow:var(--shadow);
+  padding:22px;position:relative;overflow:hidden;
+  transition:box-shadow .22s,transform .22s
+}
+.p-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-1px)}
+
+/* top accent line */
+.p-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:var(--pc);border-radius:var(--r) var(--r) 0 0
+}
+/* group tint */
+.p-card.cp-group{background:linear-gradient(160deg,rgba(230,35,65,0.025),transparent 60%)}
+.p-card.nv-group{background:linear-gradient(160deg,rgba(0,199,60,0.025),transparent 60%)}
+.p-card.best{
+  border-color:var(--green);
+  box-shadow:0 8px 32px rgba(52,199,89,0.15),0 2px 8px rgba(52,199,89,0.1)
+}
+.p-card.best::before{background:var(--green)}
+
+.best-badge{
+  display:none;position:absolute;top:14px;right:14px;
+  background:var(--green);color:#fff;
+  font-size:10px;font-weight:700;letter-spacing:.02em;
+  padding:3px 10px;border-radius:20px
+}
+.p-card.best .best-badge{display:block}
+
+.p-group-tag{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:11px;font-weight:700;letter-spacing:.01em;
+  padding:3px 9px;border-radius:20px;margin-bottom:10px
+}
+.p-group-tag.cp{background:var(--cp-bg);color:var(--cp)}
+.p-group-tag.nv{background:var(--nv-bg);color:var(--nv)}
+
+.p-mode-name{
+  font-size:15px;font-weight:700;letter-spacing:-.03em;
+  color:var(--text);margin-bottom:18px;line-height:1.2
+}
+
+/* Profit number */
+.profit-section{margin-bottom:14px}
+.profit-label{font-size:11px;font-weight:500;color:var(--text3);letter-spacing:-.01em;margin-bottom:4px}
+.profit-number{
+  font-size:30px;font-weight:700;letter-spacing:-.04em;line-height:1;
+  font-feature-settings:'tnum'
+}
+.profit-number.pos{color:var(--green)}
+.profit-number.neg{color:var(--red)}
+.profit-number.zero{color:var(--text3)}
+
+/* Margin bar */
+.margin-section{
+  display:flex;align-items:center;gap:10px;margin-bottom:16px
+}
+.margin-label{font-size:11px;font-weight:500;color:var(--text3);letter-spacing:-.01em;white-space:nowrap}
+.margin-value{
+  font-size:14px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;
+  font-feature-settings:'tnum'
+}
+.margin-value.pos{color:var(--green)}
+.margin-value.neg{color:var(--red)}
+.margin-value.zero{color:var(--text3)}
+.m-track{flex:1;height:4px;background:rgba(0,0,0,0.06);border-radius:2px;overflow:hidden}
+.m-fill{height:100%;border-radius:2px;background:var(--pc);transition:width .55s cubic-bezier(.34,1.56,.64,1)}
+.p-card.best .m-fill{background:var(--green)}
+
+.sep{height:1px;background:var(--border2);margin:14px 0}
+
+/* Fee breakdown */
+.fee-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:4px 0;font-size:12px;letter-spacing:-.01em
+}
+.fee-key{color:var(--text2)}
+.fee-val{
+  font-weight:600;color:var(--text2);
+  font-feature-settings:'tnum'
+}
+.fee-row.logistics{
+  background:var(--cp-bg);border-radius:6px;
+  padding:5px 9px;margin:4px -5px
+}
+.fee-row.logistics .fee-key{color:var(--cp)}
+.fee-row.logistics .fee-val{color:var(--cp)}
+
+.fee-total-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:8px 0 0;border-top:1px solid var(--border2);margin-top:4px
+}
+.fee-total-key{font-size:12px;font-weight:600;color:var(--text);letter-spacing:-.01em}
+.fee-total-val{
+  font-size:14px;font-weight:700;color:var(--text);
+  letter-spacing:-.02em;font-feature-settings:'tnum'
+}
+
+/* pill chips */
+.pill-wrap{margin-top:10px;display:flex;flex-wrap:wrap;gap:5px}
+.pill{
+  display:inline-block;padding:4px 10px;border-radius:20px;
+  font-size:11px;font-weight:600;letter-spacing:-.01em
+}
+.pill-blue{background:var(--accent-bg);color:var(--accent);border:1px solid var(--accent-border)}
+.pill-gray{background:rgba(118,118,128,0.1);color:var(--text3)}
+
+/* ────────────────────────────
+   COMPARISON TABLE
+──────────────────────────── */
+.table-wrap{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);box-shadow:var(--shadow);
+  overflow:hidden;margin-bottom:20px
+}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--bg3)}
+th{
+  padding:11px 16px;text-align:left;font-size:11px;font-weight:600;
+  color:var(--text3);letter-spacing:.01em;border-bottom:1px solid var(--border2)
+}
+td{
+  padding:12px 16px;border-bottom:1px solid var(--border);
+  font-size:13px;font-weight:500;letter-spacing:-.01em;color:var(--text);
+  font-feature-settings:'tnum'
+}
+tr:last-child td{border-bottom:none}
+tr.best-row td{background:var(--green-bg)}
+.td-green{color:var(--green);font-weight:700}
+.td-red{color:var(--red);font-weight:600}
+.platform-cell{display:flex;align-items:center;gap:8px;font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.platform-cell .sub{font-size:11px;font-weight:400;color:var(--text3);margin-top:1px}
+.table-overflow{overflow-x:auto}
+
+/* ────────────────────────────
+   NOTE BOX
+──────────────────────────── */
+.note{
+  padding:14px 17px;font-size:12px;color:var(--text2);
+  line-height:1.75;letter-spacing:-.01em;
+  background:rgba(118,118,128,0.06);
+  border:1px solid var(--border);border-radius:var(--r-sm);
+  margin-top:14px
+}
+.note strong{color:var(--text);font-weight:600}
+
+/* ────────────────────────────
+   REVERSE TAB
+──────────────────────────── */
+.rev-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:580px){.rev-grid{grid-template-columns:1fr}}
+
+.rev-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);box-shadow:var(--shadow);
+  padding:22px;position:relative;overflow:hidden
+}
+.rev-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:var(--pc);border-radius:var(--r) var(--r) 0 0
+}
+.rev-group-tag{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;margin-bottom:8px
+}
+.rev-group-tag.cp{background:var(--cp-bg);color:var(--cp)}
+.rev-group-tag.nv{background:var(--nv-bg);color:var(--nv)}
+.rev-mode{font-size:14px;font-weight:700;letter-spacing:-.03em;color:var(--text);margin-bottom:14px;line-height:1.2}
+.rev-price-label{font-size:11px;font-weight:500;color:var(--text3);letter-spacing:-.01em;margin-bottom:4px}
+.rev-price{font-size:28px;font-weight:700;letter-spacing:-.04em;font-feature-settings:'tnum'}
+.rev-detail{margin-top:12px}
+.rev-row{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:12px;padding:3px 0;letter-spacing:-.01em
+}
+.rev-row .rk{color:var(--text2)}
+.rev-row .rv{font-weight:600;font-feature-settings:'tnum'}
+.rev-row.profit{
+  border-top:1px solid var(--border2);padding-top:7px;margin-top:5px
+}
+.rev-row.profit .rk,.rev-row.profit .rv{color:var(--green);font-weight:700}
+.rev-row.logistics .rk,.rev-row.logistics .rv{color:var(--cp)}
+
+/* ────────────────────────────
+   SETTINGS TAB
+──────────────────────────── */
+.settings-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;margin-bottom:16px
+}
+.s-item{border-bottom:1px solid var(--border)}
+.s-item:last-child{border-bottom:none}
+.s-header{
+  display:flex;align-items:center;gap:12px;padding:16px 20px;
+  cursor:pointer;user-select:none;transition:background .15s
+}
+.s-header:hover{background:rgba(0,0,0,0.02)}
+.s-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.s-info{flex:1}
+.s-name{font-size:14px;font-weight:600;letter-spacing:-.02em}
+.s-sub{font-size:11px;color:var(--text3);margin-top:1px;letter-spacing:-.01em}
+.s-rate-pill{
+  padding:4px 12px;border-radius:20px;
+  background:rgba(0,122,255,0.08);
+  border:1px solid rgba(0,122,255,0.15);
+  font-size:12px;font-weight:600;color:var(--accent);
+  font-feature-settings:'tnum';letter-spacing:-.01em
+}
+.s-chev{font-size:10px;color:var(--text3);transition:transform .2s;margin-left:4px}
+.s-item.open .s-chev{transform:rotate(90deg)}
+.s-body{
+  display:none;padding:4px 20px 18px;
+  grid-template-columns:1fr 1fr 1fr;gap:12px
+}
+.s-item.open .s-body{display:grid}
+@media(max-width:540px){.s-body{grid-template-columns:1fr 1fr!important}}
+
+.sf{display:flex;flex-direction:column;gap:6px}
+.sf label{font-size:11px;font-weight:500;color:var(--text2);letter-spacing:-.01em}
+.sf-wrap{
+  position:relative;background:rgba(118,118,128,0.08);
+  border:1px solid transparent;border-radius:var(--r-xs);
+  transition:all .16s
+}
+.sf-wrap:focus-within{background:var(--bg2);border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
+.sf-wrap input{
+  width:100%;border:none;background:transparent;outline:none;
+  padding:8px 28px 8px 11px;font-family:var(--font);
+  font-size:14px;font-weight:600;color:var(--text);
+  letter-spacing:-.02em;-moz-appearance:textfield
+}
+.sf-wrap input::-webkit-outer-spin-button,.sf-wrap input::-webkit-inner-spin-button{-webkit-appearance:none}
+.sf-wrap input:disabled{opacity:.35;cursor:not-allowed}
+.sf-select-wrap{background:rgba(118,118,128,0.08);border:1px solid transparent}
+.sf-select-wrap:focus-within{background:var(--bg2);border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
+.sf-select-wrap select option{background:var(--bg2);color:var(--text)}
+.sf-unit{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--text3);pointer-events:none}
+
+.reset-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:9px 18px;background:var(--surface);
+  border:1px solid var(--border2);border-radius:var(--r-sm);
+  color:var(--text2);font-family:var(--font);font-size:13px;font-weight:500;
+  cursor:pointer;transition:all .16s;box-shadow:var(--shadow-sm);
+  letter-spacing:-.01em
+}
+.reset-btn:hover{background:var(--bg2);color:var(--text);box-shadow:var(--shadow)}
+.reset-btn:active{transform:scale(0.98)}
+
+/* ────────────────────────────
+   EMPTY STATE
+──────────────────────────── */
+.empty-state{
+  padding:20px 0;color:var(--text3);
+  font-size:13px;letter-spacing:-.01em
+}
+
+/* ────────────────────────────
+   FOOTER
+──────────────────────────── */
+footer{
+  text-align:center;padding:24px 0;
+  color:var(--text3);font-size:12px;letter-spacing:-.01em;
+  border-top:1px solid var(--border);margin-top:40px
+}
+footer a{color:var(--text2);text-decoration:none;font-weight:500}
+footer a:hover{color:var(--accent)}
+
+/* ────────────────────────────
+   RESPONSIVE
+──────────────────────────── */
+@media(max-width:580px){
+  .input-grid.two,.input-grid.three{grid-template-columns:1fr}
+  .sum-bar{flex-direction:column}
+  .sum-item{border-right:none;border-bottom:1px solid var(--border)}
+  .sum-item:last-child{border-bottom:none}
+  header{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ══ HEADER ══ -->
+<header>
+  <div class="logo">
+    <div class="logo-mark">🔧</div>
+    <div class="logo-text">
+      <div class="name">공구연구소 | TOOL-LAB</div>
+      <div class="url">toollab.studio</div>
+    </div>
+  </div>
+  <div class="header-title">판매수수료 계산기</div>
+</header>
+
+<!-- ══ TABS ══ -->
+<div class="tabs-wrap">
+  <div class="tabs">
+    <button class="tab-btn on" onclick="switchTab('calc',this)">수수료 계산</button>
+    <button class="tab-btn" onclick="switchTab('reverse',this)">역산 계산</button>
+    <button class="tab-btn" onclick="switchTab('settings',this)">수수료 설정</button>
+    <button class="tab-btn" onclick="switchTab('multi',this)">품목 비교</button>
+  </div>
+</div>
+
+<!-- ══════════ TAB: 수수료 계산 ══════════ -->
+<div id="tab-calc" class="tab-panel on">
+
+  <!-- Input Card -->
+  <div class="card input-card">
+    <div class="input-grid two">
+      <div class="field">
+        <div class="field-label">공급가 <span style="font-weight:400;color:var(--text3)">VAT 별도</span></div>
+        <div class="input-field">
+          <input type="text" id="cost" placeholder="0" oninput="onNum(this,'cost');calc()">
+          <span class="unit">원</span>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label">판매가 <span style="font-weight:400;color:var(--text3)">소비자가 · VAT 포함</span></div>
+        <div class="input-field">
+          <input type="text" id="price" placeholder="0" oninput="onNum(this,'price');calc()">
+          <span class="unit">원</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-grid three">
+      <div class="field">
+        <div class="field-label">
+          <span class="badge badge-cp">로켓그로스</span> 건당 물류비
+        </div>
+        <div class="input-field">
+          <input type="text" id="logistics" placeholder="2,800" oninput="onNum(this,'logistics');calc()">
+          <span class="unit">원</span>
+        </div>
+      </div>
+      <div class="field" style="grid-column:span 2">
+        <div class="field-label">부가세 처리</div>
+        <div style="display:flex;align-items:center;height:calc(100% - 25px)">
+          <div class="seg-ctrl">
+            <button class="seg-btn on" id="vb1" onclick="setVat('b')">과세사업자 (매입공제)</button>
+            <button class="seg-btn" id="vb2" onclick="setVat('s')">간이 / 면세</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="logistics-hint">
+      <div class="lh-ico">📦</div>
+      <div class="lh-body">
+        <strong>로켓그로스 물류비 참고</strong> — 2025년 개편 기준, 상품 크기·무게별 차이 있음<br>
+        극소형 ~2,000원 &nbsp;·&nbsp; 소형 약 2,800원 &nbsp;·&nbsp; 중형 약 4,200원 &nbsp;·&nbsp; 대형 6,500원↑
+        <br><span class="muted">정확한 금액은 쿠팡 판매자센터 → 로켓그로스 요금 안내에서 확인하세요.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary Bar -->
+  <div class="sum-bar" id="sum-bar" style="display:none">
+    <div class="sum-item">
+      <div class="sum-label">판매가</div>
+      <div class="sum-value" id="s-price">—</div>
+    </div>
+    <div class="sum-item">
+      <div class="sum-label">원가</div>
+      <div class="sum-value" id="s-cost">—</div>
+    </div>
+    <div class="sum-item">
+      <div class="sum-label">최고 순이익</div>
+      <div class="sum-value green" id="s-bestP">—</div>
+    </div>
+    <div class="sum-item">
+      <div class="sum-label">최고 마진율</div>
+      <div class="sum-value green" id="s-bestM">—</div>
+    </div>
+    <div class="sum-item">
+      <div class="sum-label">최저 수수료율</div>
+      <div class="sum-value blue" id="s-bestF">—</div>
+    </div>
+  </div>
+
+  <!-- Platform cards -->
+  <div class="sec-title">플랫폼 · 방식별 수익 분석</div>
+  <div class="platform-grid" id="p-cards"></div>
+
+  <!-- Compare table -->
+  <div id="comp-wrap" style="display:none">
+    <div class="sec-title">비교표</div>
+    <div class="table-wrap">
+      <div class="table-overflow">
+        <table>
+          <thead>
+            <tr>
+              <th>플랫폼 / 방식</th>
+              <th>수수료율</th>
+              <th>수수료</th>
+              <th id="logi-col" style="display:none">물류비</th>
+              <th>정산금</th>
+              <th>순이익</th>
+              <th>마진율</th>
+            </tr>
+          </thead>
+          <tbody id="comp-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">
+    ※ <strong>쿠팡 마켓플레이스</strong> — 판매수수료만 발생, 직접 배송 (배송비 별도).<br>
+    ※ <strong>쿠팡 로켓그로스</strong> — 판매수수료 동일 + 건당 물류비 추가 공제.<br>
+    ※ <strong>네이버 마케팅링크</strong> — 유튜브·인스타 등 외부 채널에서 판매자센터 공식 마케팅링크를 발급받아 사용해야 할인 수수료 적용 (일반 URL 복사 시 기본 수수료 적용).<br>
+    ※ 과세사업자: 판매매출원가 = 판매가 − 매출VAT(÷11) − 수수료. 순이익 = 판매매출원가 − 매입가(VAT별도). 배송비·광고비 미포함.<br>
+    ※ <strong>네이버 수수료 실측 기준 (2026년 1월 정산 718건 전수 확인)</strong> — Npay 주문관리 3.63% (일반사업자) + 판매수수료 3.0% (쇼핑검색, VAT포함) = 합계 6.63%. 영세·중소 사업자는 주문관리수수료가 낮게 적용되므로 설정 탭에서 수정하세요.
+  </div>
+</div>
+
+<!-- ══════════ TAB: 역산 계산 ══════════ -->
+<div id="tab-reverse" class="tab-panel">
+
+  <div class="card input-card">
+    <div class="input-grid three">
+      <div class="field">
+        <div class="field-label">공급가 <span style="font-weight:400;color:var(--text3)">VAT 별도</span></div>
+        <div class="input-field">
+          <input type="text" id="rv-cost" placeholder="0" oninput="onNum(this,'rv-cost');calcRev()">
+          <span class="unit">원</span>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label">목표 마진율</div>
+        <div class="input-field">
+          <input type="number" id="rv-margin" placeholder="20" value="20" min="1" max="80" step="1" oninput="calcRev()">
+          <span class="unit">%</span>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label"><span class="badge badge-cp">로켓그로스</span> 건당 물류비</div>
+        <div class="input-field">
+          <input type="text" id="rv-logistics" placeholder="2,800" oninput="onNum(this,'rv-logistics');calcRev()">
+          <span class="unit">원</span>
+        </div>
+      </div>
+    </div>
+    <div class="input-grid last" style="margin-top:16px">
+      <div style="display:flex;align-items:center;gap:12px">
+        <span class="field-label" style="white-space:nowrap">부가세 처리</span>
+        <div class="seg-ctrl">
+          <button class="seg-btn on" id="rvb1" onclick="setRevVat('b')">과세사업자 (매입공제)</button>
+          <button class="seg-btn" id="rvb2" onclick="setRevVat('s')">간이 / 면세</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-title">목표 마진 달성을 위한 최소 판매가</div>
+  <div class="rev-grid" id="rev-cards"></div>
+
+  <div class="note" style="margin-top:14px">
+    ※ 원가 + 목표 마진율 → 각 방식별 최소 판매가 역산. 10원 단위 올림.<br>
+    ※ 마진율 = 순이익 ÷ 판매가 × 100 (수수료·부가세·물류비 모두 공제 후 기준).
+  </div>
+</div>
+
+<!-- ══════════ TAB: 설정 ══════════ -->
+<div id="tab-settings" class="tab-panel">
+  <div class="sec-title">플랫폼 수수료율 편집</div>
+  <div class="settings-card" id="s-box"></div>
+  <button class="reset-btn" onclick="resetRates()">↺ &nbsp;기본값으로 초기화</button>
+  <div class="note" style="margin-top:12px">
+    ※ 내 카테고리 실제 수수료율로 수정하면 더 정확한 계산이 가능합니다.<br>
+    ※ <strong>로켓그로스 물류비는 각 탭 입력란에서 직접 입력</strong>하세요 (크기·무게별 가변).<br>
+    ※ 변경 즉시 모든 탭에 자동 반영됩니다.
+  </div>
+</div>
+
+<!-- FOOTER -->
+
+<!-- ══════════ TAB: 품목 비교 ══════════ -->
+<div id="tab-multi" class="tab-panel">
+
+  <!-- 입력 카드 -->
+  <div class="card input-card" style="margin-bottom:16px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+      <div>
+        <div style="font-size:15px;font-weight:700;letter-spacing:-.03em;color:var(--text)">품목 입력</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:2px;letter-spacing:-.01em">최대 10개 품목까지 비교 가능합니다</div>
+      </div>
+      <button onclick="clearMulti()" style="display:flex;align-items:center;gap:6px;padding:8px 16px;background:var(--red-bg);border:1px solid rgba(255,59,48,0.2);border-radius:var(--r-sm);color:var(--red);font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;letter-spacing:-.01em;transition:all .15s" onmouseover="this.style.background='rgba(255,59,48,0.14)'" onmouseout="this.style.background='var(--red-bg)'">
+        ✕ &nbsp;전체 지우기
+      </button>
+    </div>
+
+    <div class="input-grid" style="grid-template-columns:2fr 1fr 1fr auto;gap:12px;align-items:flex-end">
+      <div class="field">
+        <div class="field-label">품목명</div>
+        <div class="input-field">
+          <input type="text" id="m-name" placeholder="예: 밀워키 드릴" style="font-size:14px;font-weight:500" onkeydown="if(event.key==='Enter')addItem()">
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label">매입가 <span style="font-weight:400;color:var(--text3)">VAT별도</span></div>
+        <div class="input-field">
+          <input type="text" id="m-cost" placeholder="0" oninput="onNum(this,'m-cost')" onkeydown="if(event.key==='Enter')addItem()">
+          <span class="unit">원</span>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label">판매가 <span style="font-weight:400;color:var(--text3)">VAT포함</span></div>
+        <div class="input-field">
+          <input type="text" id="m-price" placeholder="0" oninput="onNum(this,'m-price')" onkeydown="if(event.key==='Enter')addItem()">
+          <span class="unit">원</span>
+        </div>
+      </div>
+
+      <div class="field" style="flex-shrink:0">
+        <div class="field-label" style="opacity:0">입력</div>
+        <button onclick="addItem()" style="height:44px;padding:0 20px;background:var(--accent);border:none;border-radius:var(--r-sm);color:#fff;font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;letter-spacing:-.01em;white-space:nowrap;transition:opacity .15s;box-shadow:0 2px 8px rgba(0,122,255,0.3)" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">
+          + 입력
+        </button>
+      </div>
+    </div>
+
+    <div id="m-error" style="display:none;margin-top:10px;padding:9px 13px;background:var(--red-bg);border:1px solid rgba(255,59,48,0.2);border-radius:var(--r-xs);font-size:12px;color:var(--red);letter-spacing:-.01em"></div>
+  </div>
+
+  <!-- 결과 테이블 -->
+  <div id="multi-result-wrap" style="display:none">
+    <div class="sec-title">품목별 수익 비교 <span id="m-count" style="font-weight:700;color:var(--accent)"></span></div>
+
+    <!-- 플랫폼 헤더 설명 -->
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+      <span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:500;color:var(--text2);padding:4px 10px;background:var(--cp-bg);border-radius:20px">
+        <span style="width:7px;height:7px;background:var(--cp);border-radius:50%;display:inline-block"></span> 쿠팡 마켓
+      </span>
+
+      <span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:500;color:var(--text2);padding:4px 10px;background:var(--nv-bg);border-radius:20px">
+        <span style="width:7px;height:7px;background:var(--nv);border-radius:50%;display:inline-block"></span> 네이버 쇼핑검색
+      </span>
+      <span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:500;color:var(--text2);padding:4px 10px;background:var(--nv-bg);border-radius:20px">
+        <span style="width:7px;height:7px;background:var(--nv);border-radius:50%;display:inline-block"></span> 네이버 마케팅링크
+      </span>
+    </div>
+
+    <div class="table-wrap" style="margin-bottom:0">
+      <div class="table-overflow">
+        <table id="multi-table" style="min-width:900px">
+          <thead>
+            <tr>
+              <th style="min-width:130px">품목명</th>
+              <th>매입가</th>
+              <th>판매가</th>
+              <th style="border-left:2px solid rgba(230,35,65,0.2)">쿠팡마켓<br><span style="font-weight:400;color:var(--text3)">순이익</span></th>
+              <th>쿠팡마켓<br><span style="font-weight:400;color:var(--text3)">마진율</span></th>
+
+              <th style="border-left:2px solid rgba(0,199,60,0.2)">쇼핑검색<br><span style="font-weight:400;color:var(--text3)">순이익</span></th>
+              <th>쇼핑검색<br><span style="font-weight:400;color:var(--text3)">마진율</span></th>
+              <th style="border-left:2px solid rgba(0,199,60,0.2)">마케팅링크<br><span style="font-weight:400;color:var(--text3)">순이익</span></th>
+              <th>마케팅링크<br><span style="font-weight:400;color:var(--text3)">마진율</span></th>
+              <th style="text-align:center">삭제</th>
+            </tr>
+          </thead>
+          <tbody id="multi-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 합계 -->
+    <div id="multi-summary" style="margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px"></div>
+  </div>
+
+  <div id="multi-empty" style="text-align:center;padding:48px 20px;color:var(--text3);font-size:13px;letter-spacing:-.01em">
+    위에서 품목을 입력하고 <strong style="color:var(--accent)">+ 입력</strong> 버튼을 누르세요
+  </div>
+
+  <div class="note" style="margin-top:16px">
+    ※ 부가세 처리 방식은 수수료 계산 탭의 설정을 따릅니다.<br>
+    ※ 로켓그로스 물류비를 입력하지 않으면 0원으로 계산됩니다.<br>
+    ※ Enter 키로도 품목을 추가할 수 있습니다.
+  </div>
+</div>
+
+<footer>
+  공구연구소 | TOOL-LAB &nbsp;·&nbsp;
+  <a href="https://www.youtube.com/@toollab.studio" target="_blank">YouTube</a> &nbsp;·&nbsp;
+  <a href="https://www.instagram.com/toollab.studio/" target="_blank">Instagram</a>
+  <br style="margin-bottom:4px">
+  <span style="display:block;margin-top:5px;color:var(--text3)">본 계산기는 참고용이며 실제 정산금액과 차이가 있을 수 있습니다.</span>
+</footer>
+
+</div><!-- /wrap -->
+
+<script>
+/* ═══════════════════
+   DATA
+═══════════════════ */
+const DEFAULTS = [
+  {
+    id:'cp_mp', group:'cp',
+    name:'쿠팡', mode:'마켓플레이스',
+    modeShort:'마켓플레이스',
+    color:'#E62341', colorRgb:'230,35,65',
+    saleRate:10.8, payRate:0, payIncluded:true, hasLogistics:false,
+    note:'판매자 직접 배송 · 결제수수료 포함'
+  },
+  {
+    id:'cp_rg', group:'cp',
+    name:'쿠팡', mode:'로켓그로스 (판매자로켓)',
+    modeShort:'로켓그로스',
+    color:'#E62341', colorRgb:'230,35,65',
+    saleRate:10.8, payRate:0, payIncluded:true, hasLogistics:true,
+    note:'쿠팡 풀필먼트 · 판매자로켓 배지'
+  },
+  {
+    id:'nv_s', group:'nv',
+    name:'네이버', mode:'스마트스토어 (쇼핑검색)',
+    modeShort:'스마트스토어\n쇼핑검색',
+    color:'#00C73C', colorRgb:'0,199,60',
+    saleRate:3.0, payRate:3.63, payIncluded:false, hasLogistics:false,
+    note:'실측 6.63% · 네이버쇼핑 유입'
+  },
+  {
+    id:'nv_m', group:'nv',
+    name:'네이버', mode:'스마트스토어 (마케팅링크)',
+    modeShort:'스마트스토어\n마케팅링크',
+    color:'#00C73C', colorRgb:'0,199,60',
+    saleRate:1.0, payRate:3.63, payIncluded:false, hasLogistics:false,
+    note:'유튜브·인스타 등 마케팅링크 유입 시'
+  }
+];
+
+let PL = JSON.parse(JSON.stringify(DEFAULTS));
+let vatMode = 'b', rvVatMode = 'b';
+let vals = { cost:0, price:0, logistics:2800, 'rv-cost':0, 'rv-logistics':2800 };
+
+/* ═══════════════════
+   UTILS
+═══════════════════ */
+const N   = n => (isNaN(n)||!isFinite(n)) ? '—' : Math.round(n).toLocaleString('ko-KR');
+const NW  = n => N(n) + '원';
+const NR  = r => r.toFixed(2) + '%';
+const NM  = m => (isNaN(m)||!isFinite(m)) ? '—' : m.toFixed(1) + '%';
+const TR  = p => p.saleRate + (p.payIncluded ? 0 : p.payRate);
+
+function onNum(el, key) {
+  const raw = el.value.replace(/[^0-9]/g, '');
+  const n = parseInt(raw) || 0;
+  if (key.startsWith('m-')) { mVals[key] = n; }
+  else { vals[key] = n; }
+  if (!raw) { el.value = ''; return; }
+  el.value = n.toLocaleString('ko-KR');
+}
+
+/* ═══════════════════
+   CORE CALC
+═══════════════════ */
+function calcOne(p, sp, cp, vat, logi) {
+  // 공급가(cp) = VAT 별도, 판매가(sp) = VAT 포함
+  // 판매매출원가 = 판매가 - 매출VAT - 수수료
+  // 순이익 = 판매매출원가 - 매입가(VAT별도)
+  const f = TR(p) / 100;
+  const fees = sp * f;
+  const settle = sp - fees;
+  const lg = p.hasLogistics ? (logi || 0) : 0;
+  const vatOut = vat === 'b' ? sp / 11 : 0;  // 매출VAT
+  const netRevenue = sp - vatOut - fees - lg; // 판매매출원가
+  const profit = netRevenue - cp;
+  const margin = (profit / sp) * 100;
+  return { fees, settle, vatNet: vatOut, logi:lg, profit, margin, feeRate:TR(p) };
+}
+
+function calcRevOne(p, cp, tm, vat, logi) {
+  // sp*(10/11) - sp*f - cp - lg = sp*m
+  // sp*(10/11 - f - m) = cp + lg
+  const f = TR(p) / 100;
+  const m = tm / 100;
+  const lg = p.hasLogistics ? (logi || 0) : 0;
+  let sp;
+  if (vat === 'b') {
+    const denom = (10/11) - f - m;
+    if (denom <= 0) return null;
+    sp = (cp + lg) / denom;
+  } else {
+    const denom = 1 - f - m;
+    if (denom <= 0) return null;
+    sp = (cp + lg) / denom;
+  }
+  return Math.ceil(sp / 10) * 10;
+}
+
+/* ═══════════════════
+   TABS / TOGGLES
+═══════════════════ */
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('on'));
+  document.getElementById('tab-' + id).classList.add('on');
+  btn.classList.add('on');
+}
+function setVat(m) {
+  vatMode = m;
+  ['vb1','vb2'].forEach((id,i) => document.getElementById(id).classList.toggle('on', i===(m==='b'?0:1)));
+  calc();
+}
+function setRevVat(m) {
+  rvVatMode = m;
+  ['rvb1','rvb2'].forEach((id,i) => document.getElementById(id).classList.toggle('on', i===(m==='b'?0:1)));
+  calcRev();
+}
+
+/* ═══════════════════
+   RENDER: CALC
+═══════════════════ */
+function calc() {
+  const sp = vals.price || 0;
+  const cp = vals.cost || 0;
+  const logi = vals.logistics || 0;
+
+  if (sp <= 0) {
+    renderEmpty();
+    document.getElementById('sum-bar').style.display = 'none';
+    document.getElementById('comp-wrap').style.display = 'none';
+    return;
+  }
+
+  const results = PL.map(p => ({ p, r: calcOne(p, sp, cp, vatMode, logi) }));
+  const bestProfit = Math.max(...results.map(x => x.r.profit));
+  const bestM = results.find(x => x.r.profit === bestProfit)?.r.margin;
+
+  // summary
+  document.getElementById('sum-bar').style.display = 'flex';
+  document.getElementById('comp-wrap').style.display = 'block';
+  document.getElementById('s-price').textContent = NW(sp);
+  document.getElementById('s-cost').textContent  = NW(cp);
+  document.getElementById('s-bestP').textContent = NW(bestProfit);
+  document.getElementById('s-bestM').textContent = NM(bestM);
+  document.getElementById('s-bestF').textContent = NR(Math.min(...results.map(x => x.r.feeRate)));
+
+  // cards
+  const grid = document.getElementById('p-cards');
+  grid.innerHTML = '';
+  results.forEach(({ p, r }) => {
+    const isBest = r.profit === bestProfit;
+    const barW = Math.min(Math.max(r.margin, 0), 50) * 2;
+    const pCls = r.profit > 0 ? 'pos' : r.profit < 0 ? 'neg' : 'zero';
+    const mCls = r.margin >= 15 ? 'pos' : r.margin >= 0 ? 'zero' : 'neg';
+
+    const vatRow = (vatMode === 'b' && cp > 0)
+      ? `<div class="fee-row"><span class="fee-key">부가세 납부</span><span class="fee-val">${NW(r.vatNet)}</span></div>` : '';
+    const logiRow = p.hasLogistics && logi > 0
+      ? `<div class="fee-row logistics"><span class="fee-key">📦 물류비 (로켓그로스)</span><span class="fee-val">−${NW(r.logi)}</span></div>` : '';
+
+    const card = document.createElement('div');
+    card.className = `p-card ${p.group}-group${isBest ? ' best' : ''}`;
+    card.style.setProperty('--pc', p.color);
+    card.innerHTML = `
+      <div class="best-badge">최고 이익</div>
+      <div class="p-group-tag ${p.group}">${p.name}</div>
+      <div class="p-mode-name">${p.mode}</div>
+
+      <div class="profit-section">
+        <div class="profit-label">순이익</div>
+        <div class="profit-number ${pCls}">${NW(r.profit)}</div>
+      </div>
+
+      <div class="margin-section">
+        <span class="margin-label">마진율</span>
+        <span class="margin-value ${mCls}">${NM(r.margin)}</span>
+        <div class="m-track"><div class="m-fill" style="width:${barW}%"></div></div>
+      </div>
+
+      <div class="sep"></div>
+
+      <div class="fee-row">
+        <span class="fee-key">판매수수료 (${p.saleRate}%)</span>
+        <span class="fee-val">${NW(p.saleRate / 100 * sp)}</span>
+      </div>
+      ${p.payIncluded
+        ? `<div class="fee-row"><span class="fee-key">결제수수료</span><span class="fee-val">포함됨</span></div>`
+        : `<div class="fee-row"><span class="fee-key">결제수수료 (${p.payRate}%)</span><span class="fee-val">${NW(p.payRate / 100 * sp)}</span></div>`}
+      ${vatRow}${logiRow}
+      <div class="fee-total-row">
+        <span class="fee-total-key">총 차감</span>
+        <span class="fee-total-val">${NW(r.fees + r.vatNet + r.logi)}</span>
+      </div>
+
+      <div class="pill-wrap">
+        <span class="pill pill-blue">수수료 ${NR(r.feeRate)}</span>
+        ${p.note ? `<span class="pill pill-gray">${p.note}</span>` : ''}
+      </div>`;
+    grid.appendChild(card);
+  });
+
+  // table
+  const hasLogi = logi > 0;
+  document.getElementById('logi-col').style.display = hasLogi ? '' : 'none';
+  const sorted = [...results].sort((a, b) => b.r.profit - a.r.profit);
+  const tbody = document.getElementById('comp-tbody');
+  tbody.innerHTML = '';
+  sorted.forEach(({ p, r }) => {
+    const isBest = r.profit === bestProfit;
+    const tr = document.createElement('tr');
+    if (isBest) tr.className = 'best-row';
+    const logiCell = hasLogi ? `<td>${p.hasLogistics ? NW(r.logi) : '—'}</td>` : '';
+    tr.innerHTML = `
+      <td>
+        <div class="platform-cell">
+          <div class="dot" style="background:${p.color}"></div>
+          <div>
+            <div>${p.name}</div>
+            <div class="sub">${p.mode}</div>
+          </div>
+        </div>
+      </td>
+      <td>${NR(r.feeRate)}</td>
+      <td>${NW(r.fees)}</td>
+      ${logiCell}
+      <td>${NW(r.settle)}</td>
+      <td class="${isBest ? 'td-green' : r.profit<0 ? 'td-red' : ''}">${NW(r.profit)}</td>
+      <td class="${r.margin >= 15 ? 'td-green' : r.margin<0 ? 'td-red' : ''}">${NM(r.margin)}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderEmpty() {
+  const grid = document.getElementById('p-cards');
+  grid.innerHTML = '';
+  PL.forEach(p => {
+    const card = document.createElement('div');
+    card.className = `p-card ${p.group}-group`;
+    card.style.setProperty('--pc', p.color);
+    card.innerHTML = `
+      <div class="p-group-tag ${p.group}">${p.name}</div>
+      <div class="p-mode-name">${p.mode}</div>
+      <div class="empty-state">판매가를 입력하세요</div>
+      <div class="pill-wrap">
+        <span class="pill pill-blue">수수료 ${NR(TR(p))}</span>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+/* ═══════════════════
+   RENDER: REVERSE
+═══════════════════ */
+function calcRev() {
+  const cp   = vals['rv-cost'] || 0;
+  const tm   = parseFloat(document.getElementById('rv-margin').value) || 20;
+  const logi = vals['rv-logistics'] || 0;
+  const grid = document.getElementById('rev-cards');
+  grid.innerHTML = '';
+
+  PL.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'rev-card';
+    card.style.setProperty('--pc', p.color);
+    let html = `
+      <div class="rev-group-tag ${p.group}">${p.name}</div>
+      <div class="rev-mode">${p.mode}</div>`;
+    if (cp > 0) {
+      const sp = calcRevOne(p, cp, tm, rvVatMode, logi);
+      if (!sp) {
+        html += `<div class="rev-price-label">추천 판매가</div>
+          <div class="rev-price" style="color:var(--red);font-size:18px">달성 불가</div>
+          <div style="margin-top:6px;font-size:11px;color:var(--text3)">수수료율 > 목표 마진</div>`;
+      } else {
+        const v = calcOne(p, sp, cp, rvVatMode, logi);
+        const vatRow = rvVatMode === 'b'
+          ? `<div class="rev-row"><span class="rk">부가세 납부</span><span class="rv">${NW(v.vatNet)}</span></div>` : '';
+        const lgRow = p.hasLogistics && logi > 0
+          ? `<div class="rev-row logistics"><span class="rk">📦 물류비</span><span class="rv">−${NW(v.logi)}</span></div>` : '';
+        html += `
+          <div class="rev-price-label">최소 판매가</div>
+          <div class="rev-price">${NW(sp)}</div>
+          <div class="rev-detail">
+            <div class="rev-row"><span class="rk">수수료 (${NR(v.feeRate)})</span><span class="rv">${NW(v.fees)}</span></div>
+            ${vatRow}${lgRow}
+            <div class="rev-row profit"><span class="rk">순이익</span><span class="rv">${NW(v.profit)}</span></div>
+            <div class="rev-row"><span class="rk">실 마진율</span><span class="rv">${NM(v.margin)}</span></div>
+          </div>`;
+      }
+    } else {
+      html += `<div class="empty-state">원가를 입력하세요</div>
+        <div class="pill-wrap"><span class="pill pill-blue">수수료 ${NR(TR(p))}</span></div>`;
+    }
+    card.innerHTML = html;
+    grid.appendChild(card);
+  });
+}
+
+/* ═══════════════════
+   RENDER: SETTINGS
+═══════════════════ */
+// 카테고리 프리셋 데이터
+const PRESETS = {
+  cp_mp: {
+    label: '카테고리 선택',
+    items: [
+      { name: '공구 / 산업용품 / 안전용품',  sale: 10.8 },
+      { name: '전동공구 / 수공구 / 측정기기', sale: 10.8 },
+      { name: '자동차용품',                  sale: 10.0 },
+      { name: '가전 / 디지털',               sale:  7.8 },
+      { name: '생활용품',                    sale:  7.8 },
+      { name: '스포츠 / 레저',               sale: 10.8 },
+      { name: '완구 / 취미',                 sale: 10.8 },
+      { name: '뷰티',                        sale:  9.6 },
+      { name: '패션',                        sale: 10.5 },
+      { name: '식품',                        sale: 10.6 },
+      { name: '출산 / 유아',                 sale: 10.0 },
+      { name: '주방용품 / 가구',             sale: 10.8 },
+    ]
+  },
+  cp_rg: {
+    label: '카테고리 선택',
+    items: [
+      { name: '공구 / 산업용품 / 안전용품',  sale: 10.8 },
+      { name: '전동공구 / 수공구 / 측정기기', sale: 10.8 },
+      { name: '자동차용품',                  sale: 10.0 },
+      { name: '가전 / 디지털',               sale:  7.8 },
+      { name: '생활용품',                    sale:  7.8 },
+      { name: '스포츠 / 레저',               sale: 10.8 },
+      { name: '완구 / 취미',                 sale: 10.8 },
+      { name: '뷰티',                        sale:  9.6 },
+      { name: '패션',                        sale: 10.5 },
+      { name: '식품',                        sale: 10.6 },
+      { name: '출판 / 음반',                 sale: 10.8 },
+    ]
+  },
+  nv_s: {
+    label: '매출 등급 선택 (국세청 신고 기준)',
+    items: [
+      { name: '영세 — 연매출 3억 이하',      pay: 1.98 },
+      { name: '중소1 — 연매출 3억~10억',     pay: 2.18 },
+      { name: '중소2 — 연매출 10억~30억',    pay: 2.64 },
+      { name: '일반 — 연매출 30억 초과',     pay: 3.63 },
+    ]
+  },
+  nv_m: {
+    label: '매출 등급 선택 (국세청 신고 기준)',
+    items: [
+      { name: '영세 — 연매출 3억 이하',      pay: 1.98 },
+      { name: '중소1 — 연매출 3억~10억',     pay: 2.18 },
+      { name: '중소2 — 연매출 10억~30억',    pay: 2.64 },
+      { name: '일반 — 연매출 30억 초과',     pay: 3.63 },
+    ]
+  }
+};
+
+function applyPreset(pid, val) {
+  const p = PL.find(x => x.id === pid); if (!p) return;
+  const preset = PRESETS[pid];
+  const idx = parseInt(val);
+  if (isNaN(idx) || idx < 0) return;
+  const item = preset.items[idx];
+  if (item.sale !== undefined) {
+    p.saleRate = item.sale;
+    document.getElementById('sf-sale-' + pid).value = item.sale;
+  }
+  if (item.pay !== undefined) {
+    p.payRate = item.pay;
+    document.getElementById('sf-pay-' + pid).value = item.pay;
+  }
+  document.getElementById('sr-' + pid).textContent = '총 ' + NR(TR(p));
+  calc(); calcRev();
+}
+
+function renderSettings() {
+  const box = document.getElementById('s-box');
+  box.innerHTML = '';
+  PL.forEach(p => {
+    const preset = PRESETS[p.id];
+    const optionsHtml = preset.items.map((it, i) =>
+      `<option value="${i}">${it.name}${it.sale !== undefined ? ' — ' + it.sale + '%' : ' — Npay ' + it.pay + '%'}</option>`
+    ).join('');
+
+    const div = document.createElement('div');
+    div.className = 's-item'; div.id = 'si-' + p.id;
+    div.innerHTML = `
+      <div class="s-header" onclick="toggleSetting('${p.id}')">
+        <div class="s-dot" style="background:${p.color}"></div>
+        <div class="s-info">
+          <div class="s-name">${p.name} ${p.mode}</div>
+          <div class="s-sub">${p.note}</div>
+        </div>
+        <div class="s-rate-pill" id="sr-${p.id}">총 ${NR(TR(p))}</div>
+        <span class="s-chev">›</span>
+      </div>
+      <div class="s-body" style="grid-template-columns:1fr 1fr 1fr">
+        <!-- 프리셋 드롭다운: 전체 너비 -->
+        <div class="sf" style="grid-column:1/-1">
+          <label>${preset.label}</label>
+          <div class="sf-wrap sf-select-wrap">
+            <select onchange="applyPreset('${p.id}',this.value)" style="width:100%;border:none;background:transparent;outline:none;padding:8px 11px;font-family:var(--font);font-size:13px;font-weight:500;color:var(--text);cursor:pointer;-webkit-appearance:none;appearance:none">
+              <option value="-1">— 프리셋 선택 (자동 입력) —</option>
+              ${optionsHtml}
+            </select>
+            <span class="sf-unit" style="right:24px">▾</span>
+          </div>
+        </div>
+        <!-- 판매수수료 -->
+        <div class="sf">
+          <label>판매수수료율</label>
+          <div class="sf-wrap">
+            <input id="sf-sale-${p.id}" type="number" value="${p.saleRate}" min="0" max="50" step="0.01"
+              oninput="upRate('${p.id}','saleRate',this.value)">
+            <span class="sf-unit">%</span>
+          </div>
+        </div>
+        <!-- 결제/주문관리수수료 -->
+        <div class="sf">
+          <label>${p.group==='nv' ? 'Npay 주문관리수수료 (VAT포함)' : '결제수수료' + (p.payIncluded ? ' (포함됨)' : '')}</label>
+          <div class="sf-wrap">
+            <input id="sf-pay-${p.id}" type="number" value="${p.payRate}" min="0" max="20" step="0.01"
+              oninput="upRate('${p.id}','payRate',this.value)" ${p.payIncluded ? 'disabled' : ''}>
+            <span class="sf-unit">%</span>
+          </div>
+        </div>
+        <!-- 물류비 안내 -->
+        <div class="sf" style="opacity:.45">
+          <label>물류비 (탭 입력란에서 직접 입력)</label>
+          <div class="sf-wrap">
+            <input type="number" placeholder="${p.hasLogistics ? '탭 입력' : '해당 없음'}" disabled>
+            <span class="sf-unit">원</span>
+          </div>
+        </div>
+      </div>`;
+    box.appendChild(div);
+  });
+}
+
+function toggleSetting(id) {
+  document.getElementById('si-' + id).classList.toggle('open');
+}
+function upRate(id, field, val) {
+  const p = PL.find(x => x.id === id); if (!p) return;
+  p[field] = parseFloat(val) || 0;
+  document.getElementById('sr-' + id).textContent = '총 ' + NR(TR(p));
+  calc(); calcRev();
+}
+function resetRates() {
+  PL = JSON.parse(JSON.stringify(DEFAULTS));
+  renderSettings(); calc(); calcRev();
+}
+
+
+/* ═══════════════════
+   MULTI ITEM
+═══════════════════ */
+let multiItems = [];
+let mVals = { 'm-cost': 0, 'm-price': 0 };
+
+// onNum은 공통 함수에서 m- 접두사를 처리합니다.
+
+function addItem() {
+  const errEl = document.getElementById('m-error');
+  const name  = document.getElementById('m-name').value.trim();
+  const cp    = mVals['m-cost'];
+  const sp    = mVals['m-price'];
+  const logi  = 0;
+
+  if (!name)  { showErr('품목명을 입력해주세요.'); return; }
+  if (!cp)    { showErr('매입가를 입력해주세요.'); return; }
+  if (!sp)    { showErr('판매가를 입력해주세요.'); return; }
+  if (sp <= cp * 1.1) { showErr('판매가가 매입가보다 너무 낮습니다. 확인해주세요.'); return; }
+  if (multiItems.length >= 10) { showErr('최대 10개까지만 입력 가능합니다.'); return; }
+  errEl.style.display = 'none';
+
+  multiItems.push({ name, cp, sp, logi });
+  renderMulti();
+
+  // 입력 초기화
+  document.getElementById('m-name').value  = '';
+  document.getElementById('m-cost').value  = '';
+  document.getElementById('m-price').value = '';
+  mVals['m-cost'] = 0; mVals['m-price'] = 0;
+  document.getElementById('m-name').focus();
+}
+
+function showErr(msg) {
+  const el = document.getElementById('m-error');
+  el.textContent = '⚠ ' + msg;
+  el.style.display = 'block';
+}
+
+function removeItem(idx) {
+  multiItems.splice(idx, 1);
+  renderMulti();
+}
+
+function clearMulti() {
+  if (multiItems.length === 0) return;
+  multiItems = [];
+  renderMulti();
+}
+
+function renderMulti() {
+  const wrap   = document.getElementById('multi-result-wrap');
+  const empty  = document.getElementById('multi-empty');
+  const tbody  = document.getElementById('multi-tbody');
+  const summary= document.getElementById('multi-summary');
+  const countEl= document.getElementById('m-count');
+
+  if (multiItems.length === 0) {
+    wrap.style.display  = 'none';
+    empty.style.display = 'block';
+    return;
+  }
+  wrap.style.display  = 'block';
+  empty.style.display = 'none';
+  countEl.textContent = multiItems.length + '개 품목';
+
+  const vat = vatMode; // 현재 부가세 모드 사용
+
+  tbody.innerHTML = '';
+  // 플랫폼 순서: cp_mp, cp_rg, nv_s, nv_m
+  const plats = ['cp_mp','nv_s','nv_m'];
+
+  // 합산용
+  let totals = { cp_mp:0, nv_s:0, nv_m:0 };
+
+  multiItems.forEach((item, idx) => {
+    const res = {};
+    plats.forEach(pid => {
+      const p = PL.find(x => x.id === pid);
+      res[pid] = calcOne(p, item.sp, item.cp, vat, item.logi);
+    });
+
+    const bestProfit = Math.max(...plats.map(pid => res[pid].profit));
+    plats.forEach(pid => { totals[pid] += res[pid].profit; });
+
+    const tr = document.createElement('tr');
+
+    const cp_mp = res['cp_mp'];
+
+    const nv_s  = res['nv_s'];
+    const nv_m  = res['nv_m'];
+
+    const cell = (r, pid) => {
+      const isBest = r.profit === bestProfit;
+      const profitCls = r.profit > 0 ? (isBest ? 'td-green' : '') : 'style="color:var(--red)"';
+      const marginCls = r.margin >= 15 ? 'td-green' : '';
+      return `<td class="${isBest ? 'td-green' : ''}">${NW(r.profit)}</td><td class="${marginCls}">${NM(r.margin)}</td>`;
+    };
+
+    tr.innerHTML = `
+      <td style="font-weight:600;letter-spacing:-.02em;max-width:160px;word-break:break-all">${item.name}</td>
+      <td>${NW(item.cp)}</td>
+      <td>${NW(item.sp)}</td>
+      <td style="border-left:2px solid rgba(230,35,65,0.15)" class="${cp_mp.profit===bestProfit?'td-green':cp_mp.profit<0?'td-red':''}">${NW(cp_mp.profit)}</td>
+      <td class="${cp_mp.margin>=15?'td-green':cp_mp.margin<0?'td-red':''}">${NM(cp_mp.margin)}</td>
+      <td style="border-left:2px solid rgba(0,199,60,0.15)" class="${nv_s.profit===bestProfit?'td-green':nv_s.profit<0?'td-red':''}">${NW(nv_s.profit)}</td>
+      <td class="${nv_s.margin>=15?'td-green':nv_s.margin<0?'td-red':''}">${NM(nv_s.margin)}</td>
+      <td style="border-left:2px solid rgba(0,199,60,0.15)" class="${nv_m.profit===bestProfit?'td-green':nv_m.profit<0?'td-red':''}">${NW(nv_m.profit)}</td>
+      <td class="${nv_m.margin>=15?'td-green':nv_m.margin<0?'td-red':''}">${NM(nv_m.margin)}</td>
+      <td style="text-align:center">
+        <button onclick="removeItem(${idx})" style="border:none;background:rgba(255,59,48,0.1);color:var(--red);border-radius:6px;padding:4px 9px;font-size:12px;cursor:pointer;font-family:var(--font);font-weight:600;transition:background .14s" onmouseover="this.style.background='rgba(255,59,48,0.18)'" onmouseout="this.style.background='rgba(255,59,48,0.1)'">삭제</button>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+
+  // 합계 카드
+  const bestPlatTotal = plats.reduce((a,b) => totals[a]>totals[b]?a:b);
+  const platNames = { cp_mp:'쿠팡 마켓', nv_s:'쇼핑검색', nv_m:'마케팅링크' };
+  const platColors = { cp_mp:'var(--cp)', nv_s:'var(--nv)', nv_m:'var(--nv)' };
+
+  summary.innerHTML = plats.map(pid => `
+    <div style="background:var(--surface);border:1px solid ${pid===bestPlatTotal?'var(--green)':'var(--border)'};border-radius:var(--r-sm);padding:14px 16px;box-shadow:var(--shadow-sm)">
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+        <span style="width:7px;height:7px;background:${platColors[pid]};border-radius:50%;display:inline-block"></span>
+        <span style="font-size:11px;font-weight:600;color:var(--text2);letter-spacing:-.01em">${platNames[pid]} 합계</span>
+        ${pid===bestPlatTotal?'<span style="font-size:9px;font-weight:700;background:var(--green);color:#fff;padding:2px 7px;border-radius:20px;margin-left:auto">최고</span>':''}
+      </div>
+      <div style="font-size:20px;font-weight:700;letter-spacing:-.04em;color:${totals[pid]>=0?'var(--green)':'var(--red)'};font-feature-settings:'tnum'">${NW(totals[pid])}</div>
+    </div>
+  `).join('');
+}
+
+/* ═══════════════════
+   INIT
+═══════════════════ */
+renderEmpty();
+calcRev();
+renderSettings();
+</script>
+</body>
+</html>
